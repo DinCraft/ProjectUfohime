@@ -1,0 +1,17 @@
+build/
+
+raycaster/obj/
+raycaster/compile_commands.json
+raycaster/tests/test
+
+tests/test
+
+test/obj/
+test/compile_commands.json
+
+math/tests/test
+math/obj/
+math/compile_commands.json
+
+.cache/
+compile_commands.json
