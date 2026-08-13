@@ -13,10 +13,7 @@ struct World world;
 enum State state;
 
 enum State {
-  STATE_MATRIX,
   STATE_GAME,
-  STATE_VICTORY,
-  STATE_DEATH
 };
 
 int main(int argc, char *argv[]);

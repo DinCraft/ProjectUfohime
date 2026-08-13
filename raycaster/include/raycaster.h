@@ -1,16 +1,16 @@
 #ifndef RAYCASTER_H
 #define RAYCASTER_H
 
-#include <map.h>
 #include <world.h>
 #include <vector2.h>
+#include <block.h>
 
 enum Side {
   VERTICAL, HORIZONTAL, ALL
 };
 
 struct HitData {
-  enum Block block;
+  enum BlockType type;
   int data;
   int pixel;
   enum Side side;

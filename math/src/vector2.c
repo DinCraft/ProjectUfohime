@@ -71,3 +71,5 @@ struct Vector2 to_camera_coordinate_system(struct Vector2 camera, double angle, 
   Vector2_rotate(&object_in_camera, angle);
   return object_in_camera;
 }
+
+

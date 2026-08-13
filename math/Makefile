@@ -11,10 +11,10 @@ else
 	ODIR=obj/linux
 endif
 
-_DEPS = vector2.h line.h graph.h
+_DEPS = vector2.h line.h
 DEPS = $(patsubst %,$(IDIR)/%,$(_DEPS))
 
-_OBJ = vector2.o line.o graph.o
+_OBJ = vector2.o line.o
 OBJ = $(patsubst %,$(ODIR)/%,$(_OBJ))
 TEST_OBJ = ../test/obj/test.o
 

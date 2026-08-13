@@ -16,18 +16,18 @@ else
 	ODIR = obj/linux
 endif
 
-_DEPS = main.h player.h renderer.h enemy.h world.h
+_DEPS = main.h player.h renderer.h enemy.h world.h block.h bullet.h
 DEPS = $(patsubst %,$(IDIR)/%,$(_DEPS))
 
-_SRC = main.c player.c renderer.c enemy.c world.c
+_SRC = main.c player.c renderer.c enemy.c world.c block.c bullet.c
 SRC = $(patsubst %,$(SDIR)/%,$(_SRC))
 
 RAYCASTER_ODIR = raycaster/$(ODIR)
-RAYCASTER_OBJ = raycaster.o map.o
+RAYCASTER_OBJ = raycaster.o
 RAYCASTER = $(patsubst %,$(RAYCASTER_ODIR)/%,$(RAYCASTER_OBJ))
 
 MATH_ODIR = math/$(ODIR)
-MATH_OBJ = vector2.o graph.o
+MATH_OBJ = vector2.o
 MATH = $(patsubst %,$(MATH_ODIR)/%,$(MATH_OBJ))
 
 OBJ = $(MATH) $(RAYCASTER)
@@ -38,6 +38,10 @@ all: $(DEPS) $(SRC)
 	$(MAKE) -C math WINDOWS=$(WINDOWS)
 	$(MAKE) -C raycaster WINDOWS=$(WINDOWS)
 	$(CC) $(SRC) $(OBJ) $(LDLIBS) $(CFLAGS) $(MACRO) -o build/$(EXE)
+
+windows_copy:
+	rm -f /mnt/c/Users/user/Desktop/build/main.exe
+	mv build/main.exe /mnt/c/Users/user/Desktop/build/
 
 .PHONY: test
 

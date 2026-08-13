@@ -1,4 +1,5 @@
 #include <math.h>
+#include <block.h>
 #include <raycaster.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -110,7 +111,7 @@ struct HitData hit(struct World *world, int mapid, double rx, double ry, double 
       yi = true;
     }
   }
-  enum Block block = 0;
+  enum BlockType type = 0;
   //printf("%d %d\n", x, y);
   //printf("\n");
   //printf("coords: %f %f\n", rx, ry);
@@ -122,13 +123,13 @@ struct HitData hit(struct World *world, int mapid, double rx, double ry, double 
   if (xi && !yi) {
     hitData.side = VERTICAL;
     hitData.pixel = dy1 * 128;
-    if (world->maps[mapid].tiles[y][x] != AIR) {
-      block = world->maps[mapid].tiles[y][x];
-      data = world->maps[mapid].data[y][x];
+    if (world->blocks[y][x].type != BT_EMPTY) {
+      type = world->blocks[y][x].type;
+      //data = world->maps[mapid].data[y][x];
     }
-    if (world->maps[mapid].tiles[y][x-1] != AIR) {
-      block = world->maps[mapid].tiles[y][x-1];
-      data = world->maps[mapid].data[y][x-1];
+    if (world->blocks[y][x-1].type != BT_EMPTY) {
+      type = world->blocks[y][x-1].type;
+      //data = world->maps[mapid].data[y][x-1];
     }
     if (cos(ra) < 0) {
       hitData.pixel = 128 - hitData.pixel;
@@ -137,13 +138,13 @@ struct HitData hit(struct World *world, int mapid, double rx, double ry, double 
   else if (yi && !xi) {
     hitData.side = HORIZONTAL;
     hitData.pixel = dx1 * 128;
-    if (world->maps[mapid].tiles[y][x] != AIR) {
-      block = world->maps[mapid].tiles[y][x];
-      data = world->maps[mapid].data[y][x];
+    if (world->blocks[y][x].type != BT_EMPTY) {
+      type = world->blocks[y][x].type;
+      //data = world->maps[mapid].data[y][x];
     }
-    if (world->maps[mapid].tiles[y-1][x] != AIR) {
-      block = world->maps[mapid].tiles[y-1][x];
-      data = world->maps[mapid].data[y-1][x];
+    if (world->blocks[y-1][x].type != BT_EMPTY) {
+      type = world->blocks[y-1][x].type;
+      //data = world->maps[mapid].data[y-1][x];
     }
     if (sin(ra) < 0) {
       hitData.pixel = 128 - hitData.pixel;
@@ -151,24 +152,24 @@ struct HitData hit(struct World *world, int mapid, double rx, double ry, double 
   }
   else if (xi && yi) {
     hitData.side = ALL;
-    if (world->maps[mapid].tiles[y][x] != AIR) {
-      block = world->maps[mapid].tiles[y][x];
-      data = world->maps[mapid].data[y][x];
+    if (world->blocks[y][x].type != BT_EMPTY) {
+      type = world->blocks[y][x].type;
+      //data = world->maps[mapid].data[y][x];
     }
-    if (world->maps[mapid].tiles[y-1][x] != AIR) {
-      block = world->maps[mapid].tiles[y-1][x];
-      data = world->maps[mapid].data[y-1][x];
+    if (world->blocks[y-1][x].type != BT_EMPTY) {
+      type = world->blocks[y-1][x].type;
+      //data = world->maps[mapid].data[y-1][x];
     }
-    if (world->maps[mapid].tiles[y][x-1] != AIR) {
-      block = world->maps[mapid].tiles[y][x-1];
-      data = world->maps[mapid].data[y][x-1];
+    if (world->blocks[y][x-1].type != BT_EMPTY) {
+      type = world->blocks[y][x-1].type;
+      //data = world->maps[mapid].data[y][x-1];
     }
-    if (world->maps[mapid].tiles[y-1][x-1] != AIR) {
-      block = world->maps[mapid].tiles[y-1][x-1];
-      data = world->maps[mapid].data[y-1][x-1];
+    if (world->blocks[y-1][x-1].type != BT_EMPTY) {
+      type = world->blocks[y-1][x-1].type;
+      //data = world->maps[mapid].data[y-1][x-1];
     }
   }
-  hitData.block = block;
+  hitData.type = type;
   hitData.data = data;
   return hitData;
 }

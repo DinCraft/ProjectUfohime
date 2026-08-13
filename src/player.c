@@ -8,8 +8,8 @@
 struct Player Player_init()
 {
   struct Player player = {
-    .position.x = 2,
-    .position.y = 2,
+    .position.x = 6,
+    .position.y = 19,
     .dir = 0,
     .mapid = 0
   };
@@ -18,7 +18,7 @@ struct Player Player_init()
 
 void Player_input(struct Player *player, const unsigned char* keys, int mdx)
 {
-	player->dir += (mdx * 0.02);
+	player->dir += (mdx * 0.01);
 	player->velocity.x = 0;
 	player->velocity.y = 0;
 	if (keys[SDL_SCANCODE_A]) {

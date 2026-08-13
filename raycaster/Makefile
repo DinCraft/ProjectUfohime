@@ -12,10 +12,10 @@ else
 	ODIR=obj/linux
 endif
 
-_DEPS = raycaster.h map.h
+_DEPS = raycaster.h
 DEPS = $(patsubst %,$(IDIR)/%,$(_DEPS))
 
-_OBJ = raycaster.o map.o
+_OBJ = raycaster.o
 OBJ = $(patsubst %,$(ODIR)/%,$(_OBJ))
 
 TEST_OBJ = ../test/obj/test.o
