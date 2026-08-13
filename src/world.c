@@ -30,13 +30,13 @@ bool can_move(struct World *world, struct Vector2 *position, int *_mapid, struct
   return true;
 }
 
-void Player_update(struct World *world, const unsigned char* keys, int mdx)
+void Player_update(struct World *world, const unsigned char* keys, int mdx, double dt)
 {
   struct Player *player = &world->player;
   Player_input(player, keys, mdx);
 	Vector2_norm(&player->velocity);
 	Vector2_rotate(&player->velocity, player->dir - M_PI / 2.f);
-	Vector2_multiply_by_value(&player->velocity, 0.1);
+	Vector2_multiply_by_value(&player->velocity, 0.1 * dt);
   struct Vector2 vx = {.x = player->velocity.x, .y = 0};
   struct Vector2 vy = {.x = 0, .y = player->velocity.y};
   
@@ -80,41 +80,30 @@ void import_world(struct World *world) {
       }
     }
   }
-  struct Bullet b1 = {
-    .is_active = true,
-    .velocity = {
-      .x = 0.02, .y = 0
-    },
-    .position = {
-      .x = 7, .y = 18
-      //.x = 22, .y = 20
+  int c = 0;
+  for (int i = 0; i < 5; i++) {
+    for (int j = 0; j < 10; j++) {
+      struct Bullet bi = {
+        .is_active = true,
+        .color = rand() % 16,
+        .velocity = {
+          .x = 0, .y = 0
+        },
+        .position = {
+          .x = 8 + i * 2, .y = 12 + j * 2 
+          //.x = 22, .y = 20
+        }
+      };
+      world->bullets[c] = bi;
+      c++;
     }
-  };
-  struct Bullet b2 = {
-    .is_active = true,
-    .velocity = {
-      .x = 0.02, .y = 0
-    },
-    .position = {
-      .x = 10, .y = 20
-      //.x = 22, .y = 20
-    }
-  };
-  world->bullets[0] = b1;
-  world->bullets[1] = b2;
-  for (int i = 2; i < 50; i++) {
-    struct Bullet bullet = {
-      .is_active = false,
-      .player_dist = 1000
-    };
-    world->bullets[i] = bullet;
   }
 }
 
 
-bool update_bullets(struct World *world) {
+bool update_bullets(struct World *world, double dt) {
   for (int i = 0; i < 50; i++) {
-    Bullet_update(&world->bullets[i], &world->player);
+    Bullet_update(&world->bullets[i], &world->player, dt);
     if ((&world->bullets[i])->player_dist < 0.5 && (&world->bullets[i])->is_active) {
       return true;
     }

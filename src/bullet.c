@@ -1,9 +1,14 @@
 #include <bullet.h>
 #include <vector2.h>
 
-void Bullet_update(struct Bullet *bullet, struct Player *player) {
+void Bullet_update(struct Bullet *bullet, struct Player *player, double dt) {
   if (!bullet->is_active) return;
-  Vector2_add(&bullet->position, &bullet->velocity);
+  struct Vector2 copy = {
+    bullet->velocity.x,
+    bullet->velocity.y
+  };
+  Vector2_multiply_by_value(&copy, dt);
+  Vector2_add(&bullet->position, &copy);
   struct Vector2 bullet_player = {
     .x = bullet->position.x - player->position.x,
     .y = bullet->position.y - player->position.y

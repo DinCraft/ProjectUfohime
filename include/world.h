@@ -13,10 +13,10 @@ struct World {
   struct Enemy enemy;
 };
 
-void Player_update(struct World *world, const unsigned char* keys, int mdx);
+void Player_update(struct World *world, const unsigned char* keys, int mdx, double dt);
 
 void import_world(struct World *world);
 
-bool update_bullets(struct World *world);
+bool update_bullets(struct World *world, double dt);
 
 #endif //WORLD_H

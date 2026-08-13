@@ -14,11 +14,11 @@
 SDL_Texture *wall;
 SDL_Texture *portals;
 SDL_Texture *enemy_texture;
-SDL_Texture *bullet_texture;
+SDL_Texture *bullets_texture;
 
 SDL_Surface *parse_image() {
-  SDL_Surface *temp = SDL_LoadBMP("bullet.bmp");
-  int w = 16;
+  SDL_Surface *temp = SDL_LoadBMP("bullets.bmp");
+  int w = 16 * 16;
   int h = 16;
   SDL_Surface *enemy_surface = SDL_CreateRGBSurfaceWithFormat(0, w, h, 32, SDL_PIXELFORMAT_RGBA8888);
   for (int y = 0; y < h; y++) {
@@ -51,7 +51,7 @@ struct Renderer init_renderer(int sw, int sh, SDL_Renderer *sdl_renderer) {
   SDL_Surface *surface2 = SDL_LoadBMP("portals.bmp");
   portals = SDL_CreateTextureFromSurface(sdl_renderer, surface2);
   SDL_Surface *bullet_surface = parse_image(); 
-  bullet_texture = SDL_CreateTextureFromSurface(sdl_renderer, bullet_surface);
+  bullets_texture = SDL_CreateTextureFromSurface(sdl_renderer, bullet_surface);
   return renderer;
 }
 
@@ -168,6 +168,7 @@ double get_enemy_render_data_2(struct Player player, struct Bullet *bullet, int 
   double y1 = enemy_in_player_system.y + 0.5;
   double y2 = enemy_in_player_system.y - 0.5;
   double x = enemy_in_player_system.x;
+  for (int i = 0; i < 360; i++) objects[i] = -1;
   // -1 < tg1 < 1 <=> 0 < screen.x < 360
   double a2 = atan2(y1, x);
   double a1 = atan2(y2, x);
@@ -176,6 +177,11 @@ double get_enemy_render_data_2(struct Player player, struct Bullet *bullet, int 
   int x2 = -1;
   double d1 = ((0 - 180) / 4.f) / (180.f / M_PI);
   double d2 = ((360 - 180) / 4.f) / (180.f / M_PI);
+  struct Vector2 bp = {
+    .x = player.position.x - bullet->position.x,
+    .y = player.position.y - bullet->position.y
+  };
+  if (x < 1.2 && Vector2_length(&bp) > 3) return 1000;
   bool start_texture = false;
   int counter = -1;
   //for (int i = 0; i < 360; i++) {
@@ -202,17 +208,12 @@ double get_enemy_render_data_2(struct Player player, struct Bullet *bullet, int 
   int texture_size = 16;
   double texture_increment = (double) texture_size / (double) counter;
   double texture_coordinate = 0;
-  for (int i = 0; i < 360; i++) objects[i] = -1;
   for (int i = i1; i < i2; i++) {
     if (i >= 0 && i < 360 && texture_coordinate < 16) {
       objects[360 - i] = texture_coordinate;
     }
     texture_coordinate += texture_increment;
   }
-  struct Vector2 bp = {
-    .x = player.position.x - bullet->position.x,
-    .y = player.position.y - bullet->position.y
-  };
   return x;
   //return Vector2_length(&bp);
 }
@@ -289,12 +290,12 @@ void draw_walls(struct Renderer *_renderer, struct World *world) {
         rect.y = (sh - height) / 2.f;
         rect.h = height;
         SDL_Rect src;
-        //src.x = (int)(16.f * (i - x2) / (double)(x1 - x2));
-        src.x = (int)bullets_render_data[j][i];
+        src.x = (world->bullets[j].color * 16) + (int)bullets_render_data[j][i];
+        //src.x = (int)bullets_render_data[j][i];
         src.w = 1;
         src.y = 0;
         src.h = 16;
-        SDL_RenderCopy(renderer, bullet_texture, &src, &rect);
+        SDL_RenderCopy(renderer, bullets_texture, &src, &rect);
       }
     }
     //if (hitData.side == VERTICAL) {

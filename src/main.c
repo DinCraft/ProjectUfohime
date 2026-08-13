@@ -22,7 +22,7 @@
 int loop();
 
 int sw, sh;
-int start_time, end_time, delta_time, curr_time, timestamp;
+int delta_time, curr_time;
 
 int main(int argc, char *argv[]) {
   //srand(228);
@@ -49,8 +49,7 @@ int main(int argc, char *argv[]) {
   SDL_ShowCursor(SDL_DISABLE);
   SDL_SetRelativeMouseMode(SDL_TRUE);
   int tick = 0;
-  start_time = SDL_GetTicks64();
-  timestamp = 0;
+  curr_time = SDL_GetTicks64();
   while (loop()) {
     tick++;
     SDL_Delay(20);
@@ -59,11 +58,9 @@ int main(int argc, char *argv[]) {
 }
 
 int loop() {
+  delta_time = SDL_GetTicks64() - curr_time;
   curr_time = SDL_GetTicks64();
-  delta_time = curr_time - start_time;
-  if (delta_time > timestamp) {
-    timestamp += 1000;
-  }
+  double dt = (double)delta_time / 20.f;
   //SDL_WarpMouseInWindow(WIN, 50, 50);
   const unsigned char *keys = SDL_GetKeyboardState(NULL);
 
@@ -89,8 +86,8 @@ int loop() {
   }
   switch (state) {
     case STATE_GAME: {
-      Player_update(&world, keys, mdx);
-      bool is_killed = update_bullets(&world);
+      Player_update(&world, keys, mdx, dt);
+      bool is_killed = update_bullets(&world, dt);
       if (is_killed) return 0;
       SDL_SetRenderDrawColor(sdl_renderer, 100, 100, 100, 255);
       draw_walls(&renderer, &world);
