@@ -6,6 +6,9 @@
 
 ## Rules
 
+- no inventory, since it will allow player to move components around the world
+- no intermediate saves
+
 
 ```
 +--+--+--+

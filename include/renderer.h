@@ -30,6 +30,6 @@ struct EnemyRenderData get_enemy_render_data(struct Player player, struct Bullet
 
 double get_enemy_render_data_2(struct Player player, struct Bullet *bullet, int objects[360]);
 
-SDL_Surface *parse_image();
+SDL_Surface *parse_image(const char *path, int w, int h);
 
 #endif

@@ -23,6 +23,7 @@ int loop();
 
 int sw, sh;
 int delta_time, curr_time;
+double dt;
 
 int main(int argc, char *argv[]) {
   //srand(228);
@@ -60,7 +61,7 @@ int main(int argc, char *argv[]) {
 int loop() {
   delta_time = SDL_GetTicks64() - curr_time;
   curr_time = SDL_GetTicks64();
-  double dt = (double)delta_time / 20.f;
+  dt = (double)delta_time / 20.f;
   //SDL_WarpMouseInWindow(WIN, 50, 50);
   const unsigned char *keys = SDL_GetKeyboardState(NULL);
 
@@ -86,8 +87,9 @@ int loop() {
   }
   switch (state) {
     case STATE_GAME: {
-      Player_update(&world, keys, mdx, dt);
-      bool is_killed = update_bullets(&world, dt);
+      Player_update(&world, keys, mdx);
+      World_update(&world);
+      bool is_killed = update_bullets(&world);
       if (is_killed) return 0;
       SDL_SetRenderDrawColor(sdl_renderer, 100, 100, 100, 255);
       draw_walls(&renderer, &world);
