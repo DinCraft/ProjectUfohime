@@ -6,6 +6,8 @@
 
 struct Player
 {
+  int health;
+  int maxHealth;
   int mapid;
   struct Vector2 position;
   struct Vector2 velocity;

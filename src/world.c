@@ -83,6 +83,9 @@ void import_world(struct World *world) {
       else if (r == 255 && g == 0 && b == 0) {
         block.type = BT_OUTPUT;
       }
+      else if (r == 128 && g == 0 && b == 255) {
+        block.type = BT_TERMINAL;
+      }
       else {
         block.type = BT_WALL;
       }
@@ -97,12 +100,23 @@ void import_world(struct World *world) {
     },
     .direction = D_DOWN,
     .bulletSpeed = 1,
-    .reloadTime = 10,
+    .reloadTime = 50,
     .thisReloadTime = 0,
     .color1 = BC_RED,
     .colorsAmount = 1
   };
   World_add_output_block(world, outputBlock);
+
+  struct TerminalBlock terminalBlock = {
+    .isActive = true,
+    .position = {
+      .x = 4,
+      .y = 19
+    },
+    .str = "Hello, hello! It's a wonderful day!"
+  };
+  World_add_terminal_block(world, terminalBlock);
+
   int c = 0;
   for (int i = 0; i < 5; i++) {
     for (int j = 0; j < 10; j++) {
@@ -142,12 +156,36 @@ void World_add_output_block(struct World *world, struct OutputBlock outputBlock)
   world->blocks[by][bx] = block;
 }
 
+void World_add_terminal_block(struct World *world, struct TerminalBlock terminalBlock) {
+  int bx = terminalBlock.position.x;
+  int by = terminalBlock.position.y;
+  struct TerminalBlock *terminalBlocks = world->entityBlocks.terminalBlocks;
+  int index = -1;
+  for (int i = 0; i < 50; i++) {
+    if (!(terminalBlocks[i].isActive)) {
+      index = i;
+      terminalBlocks[i] = terminalBlock;
+      break;
+    }
+  }
+  struct Block block = {
+    .type = BT_TERMINAL,
+    .index = index
+  };
+  world->blocks[by][bx] = block;
+}
+
 bool update_bullets(struct World *world) {
+  struct Player *player = &world->player;
   for (int i = 0; i < 50; i++) {
     struct Bullet *bullet = &world->bullets[i];
-    Bullet_update(bullet, &world->player, dt);
+    Bullet_update(bullet, player, dt);
     if ((bullet)->player_dist < 0.5 && bullet->is_active) {
-      return true;
+      player->health -= 10;
+      bullet->is_active = false;
+      if (player->health <= 0) {
+        return true;
+      }
     }
     struct Vector2 bullet_position = bullet->position;
     int bx = bullet_position.x;
@@ -181,11 +219,6 @@ void World_update_output_blocks(struct World *world) {
       OutputBlock_update(&outputBlocks[i], &bullet);
       if (bullet.is_active) {
         World_add_bullet(world, bullet);
-        printf("bullet\n");
-        printf("position:\n");
-        Vector2_print(&bullet.position);
-        printf("velocity:\n");
-        Vector2_print(&bullet.velocity);
       }
     }
   }

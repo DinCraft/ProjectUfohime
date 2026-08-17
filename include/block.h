@@ -1,10 +1,11 @@
 #ifndef BLOCK_H
 #define BLOCK_H
 
+#include "SDL_render.h"
 #include "bullet.h"
 
 enum BlockType {
-  BT_EMPTY, BT_WALL, BT_OUTPUT
+  BT_EMPTY, BT_WALL, BT_OUTPUT, BT_TERMINAL
 };
 
 struct Block {
@@ -26,6 +27,14 @@ struct OutputBlock {
   double thisReloadTime;
   int bulletSpeed;
   //used to indicate wheather it's logic needs to be updated
+  bool isActive;
+};
+
+struct TerminalBlock {
+  struct Vector2i position;
+  const char *str;
+  SDL_Texture *texture;
+  int w, h;
   bool isActive;
 };
 

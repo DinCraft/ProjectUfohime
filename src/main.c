@@ -18,21 +18,29 @@
 #include <raycaster.h>
 #include <stdlib.h>
 #include <time.h>
+#include <SDL2/SDL_ttf.h>
 
 int loop();
 
 int sw, sh;
 int delta_time, curr_time;
 double dt;
+bool t_pressed;
+int terminal_index;
 
 int main(int argc, char *argv[]) {
   //srand(228);
   //srand(2026);
   srand(time(NULL));
+  t_pressed = false;
   //srand(495);
 
   if (SDL_Init(SDL_INIT_EVERYTHING) < 0) {
     printf("Error initializing SDL: %s\n", SDL_GetError());
+    return -1;
+  }
+  if (TTF_Init() == -1) {
+    printf("TTF init error: %s\n", TTF_GetError());
     return -1;
   }
   SDL_GetDesktopDisplayMode(0, &displayMode);
@@ -42,11 +50,14 @@ int main(int argc, char *argv[]) {
     printf("Failed to create window and renderer: %s\n", SDL_GetError());
   }
   import_world(&world);
+  init_uiconfig();
   world.player = Player_init();
   state = STATE_GAME;
   sw = displayMode.w;
   sh = displayMode.h;
   renderer = init_renderer(sw, sh, sdl_renderer);
+  init_terminals(&renderer, &world);
+  init_digits(&renderer, &digits);
   SDL_ShowCursor(SDL_DISABLE);
   SDL_SetRelativeMouseMode(SDL_TRUE);
   int tick = 0;
@@ -92,8 +103,28 @@ int loop() {
       bool is_killed = update_bullets(&world);
       if (is_killed) return 0;
       SDL_SetRenderDrawColor(sdl_renderer, 100, 100, 100, 255);
-      draw_walls(&renderer, &world);
-      draw_grid(&renderer, &world, world.player.mapid);
+      struct Block block = draw_walls(&renderer, &world);
+      if (block.type == BT_TERMINAL && keys[SDL_SCANCODE_T] && t_pressed == false) {
+        t_pressed = true;
+        terminal_index = block.index;
+      }
+      if (!keys[SDL_SCANCODE_T] && t_pressed) {
+        t_pressed = false;
+        state = STATE_TERMINAL;
+      }
+      //draw_grid(&renderer, &world, world.player.mapid);
+      draw_health(&renderer, &digits, world.player);
+      break;
+    }
+    case STATE_TERMINAL: {
+      draw_terminal(&renderer, &world, terminal_index);
+      if (keys[SDL_SCANCODE_T] && t_pressed == false) {
+        t_pressed = true;
+      }
+      if (!keys[SDL_SCANCODE_T] && t_pressed) {
+        t_pressed = false;
+        state = STATE_GAME;
+      }
       break;
     }
   }

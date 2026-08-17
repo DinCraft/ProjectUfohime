@@ -111,7 +111,6 @@ struct HitData hit(struct World *world, int mapid, double rx, double ry, double 
       yi = true;
     }
   }
-  enum BlockType type = 0;
   //printf("%d %d\n", x, y);
   //printf("\n");
   //printf("coords: %f %f\n", rx, ry);
@@ -119,17 +118,19 @@ struct HitData hit(struct World *world, int mapid, double rx, double ry, double 
   //printf("dy: %f %f\n", dy1, dy2);
   //printf("intersections: %d %d\n", xi, yi);
   struct HitData hitData = {.pixel = 0};
+  struct Block block = {
+    .type = BT_EMPTY,
+    .index = 0
+  };
   int data = 0;
   if (xi && !yi) {
     hitData.side = VERTICAL;
     hitData.pixel = dy1 * 128;
     if (world->blocks[y][x].type != BT_EMPTY) {
-      type = world->blocks[y][x].type;
-      //data = world->maps[mapid].data[y][x];
+      block = world->blocks[y][x];
     }
     if (world->blocks[y][x-1].type != BT_EMPTY) {
-      type = world->blocks[y][x-1].type;
-      //data = world->maps[mapid].data[y][x-1];
+      block = world->blocks[y][x-1];
     }
     if (cos(ra) < 0) {
       hitData.pixel = 128 - hitData.pixel;
@@ -139,12 +140,10 @@ struct HitData hit(struct World *world, int mapid, double rx, double ry, double 
     hitData.side = HORIZONTAL;
     hitData.pixel = dx1 * 128;
     if (world->blocks[y][x].type != BT_EMPTY) {
-      type = world->blocks[y][x].type;
-      //data = world->maps[mapid].data[y][x];
+      block = world->blocks[y][x];
     }
     if (world->blocks[y-1][x].type != BT_EMPTY) {
-      type = world->blocks[y-1][x].type;
-      //data = world->maps[mapid].data[y-1][x];
+      block = world->blocks[y-1][x];
     }
     if (sin(ra) < 0) {
       hitData.pixel = 128 - hitData.pixel;
@@ -153,24 +152,19 @@ struct HitData hit(struct World *world, int mapid, double rx, double ry, double 
   else if (xi && yi) {
     hitData.side = ALL;
     if (world->blocks[y][x].type != BT_EMPTY) {
-      type = world->blocks[y][x].type;
-      //data = world->maps[mapid].data[y][x];
+      block = world->blocks[y][x];
     }
     if (world->blocks[y-1][x].type != BT_EMPTY) {
-      type = world->blocks[y-1][x].type;
-      //data = world->maps[mapid].data[y-1][x];
+      block = world->blocks[y-1][x];
     }
     if (world->blocks[y][x-1].type != BT_EMPTY) {
-      type = world->blocks[y][x-1].type;
-      //data = world->maps[mapid].data[y][x-1];
+      block = world->blocks[y][x-1];
     }
     if (world->blocks[y-1][x-1].type != BT_EMPTY) {
-      type = world->blocks[y-1][x-1].type;
-      //data = world->maps[mapid].data[y-1][x-1];
+      block = world->blocks[y-1][x-1];
     }
   }
-  hitData.type = type;
-  hitData.data = data;
+  hitData.block = block;
   return hitData;
 }
 

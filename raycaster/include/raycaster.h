@@ -10,8 +10,7 @@ enum Side {
 };
 
 struct HitData {
-  enum BlockType type;
-  int data;
+  struct Block block;
   int pixel;
   enum Side side;
 };

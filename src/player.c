@@ -11,7 +11,9 @@ struct Player Player_init()
     .position.x = 6,
     .position.y = 19,
     .dir = 0,
-    .mapid = 0
+    .mapid = 0,
+    .health = 100,
+    .maxHealth = 100
   };
   return player;
 }

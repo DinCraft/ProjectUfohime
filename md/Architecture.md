@@ -8,6 +8,7 @@
 
 - no inventory, since it will allow player to move components around the world
 - no intermediate saves
+- after finishing main game, save block data to file. in extra read that file.
 
 
 ```

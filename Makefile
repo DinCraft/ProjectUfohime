@@ -3,14 +3,14 @@ SDIR = src
 ifeq ($(WINDOWS),true)
 	CC=x86_64-w64-mingw32-gcc
 	CFLAGS=-I$(IDIR) -Ilib/SDL2-mingw/SDL2-2.32.4/x86_64-w64-mingw32/include -Ilib/SDL2-mingw/SDL2-2.32.4/x86_64-w64-mingw32/include/SDL2 -Imath/include -Iraycaster/include -Itest/include -Iklib/include
-	LDLIBS = -lm -Llib/SDL2-mingw/SDL2-2.32.4/x86_64-w64-mingw32/lib -lmingw32 -lSDL2main -lSDL2
+	LDLIBS = -lm -Llib/SDL2-mingw/SDL2-2.32.4/x86_64-w64-mingw32/lib -lmingw32 -lSDL2main -lSDL2 -lSDL2_ttf
 	EXE = main.exe
 	MACRO = -DWINDOWS
 	ODIR = obj/windows
 else
 	CC=gcc
 	CFLAGS=-I$(IDIR) -Ilib/SDL2 -Iraycaster/include -Imath/include -Itest/include -Iklib/include -g
-	LDLIBS = -lm -lSDL2
+	LDLIBS = -lm -lSDL2 -lSDL2_ttf
 	EXE = main
 	MACRO =
 	ODIR = obj/linux

@@ -6,6 +6,7 @@
 #include "block.h"
 #include "vector2.h"
 #include <SDL2/SDL_surface.h>
+#include <SDL2/SDL_ttf.h>
 #include <math.h>
 #include <renderer.h>
 #include <raycaster.h>
@@ -14,9 +15,11 @@
 
 SDL_Texture *wall;
 SDL_Texture *output_texture;
+SDL_Texture *terminal_texture;
 SDL_Texture *enemy_texture;
 SDL_Texture *bullets_texture;
 SDL_Texture *part_empty, *part_iii, *part_output, *part_red;
+struct UiConfig uiConfig;
 
 SDL_Surface *parse_image(const char *path, int w, int h) {
   SDL_Surface *temp = SDL_LoadBMP(path);
@@ -41,13 +44,25 @@ SDL_Surface *parse_image(const char *path, int w, int h) {
 }
 
 struct Renderer init_renderer(int sw, int sh, SDL_Renderer *sdl_renderer) {
+  int rh = 600;
+  int rw = 800;
+  double heightRatio = (double)sh / (double)rh;
+  int actualWidth = (double)rw * heightRatio;
   struct Renderer renderer = {
     .sw = sw,
     .sh = sh,
-    .renderer = sdl_renderer
+    .renderer = sdl_renderer,
+    .rw = rw,
+    .rh = rh,
+    .real_rw = heightRatio * rw,
+    .real_rh = heightRatio * rh,
+    .sizeMult = heightRatio,
+    .dx = (sw - actualWidth) / 2.f
   };
   SDL_Surface *surface = SDL_LoadBMP("test2.bmp");
   wall = SDL_CreateTextureFromSurface(sdl_renderer, surface);
+  SDL_Surface *terminal_surface = SDL_LoadBMP("terminal.bmp");
+  terminal_texture = SDL_CreateTextureFromSurface(sdl_renderer, terminal_surface);
   SDL_Surface *bullet_surface = parse_image("bullets.bmp", 256, 16); 
   bullets_texture = SDL_CreateTextureFromSurface(sdl_renderer, bullet_surface);
   SDL_Surface *empty_surface = parse_image("assets/part_empty.bmp", 128, 128);
@@ -146,7 +161,7 @@ double get_enemy_render_data_2(struct Player player, struct Bullet *bullet, int 
 }
 
 
-void draw_walls(struct Renderer *_renderer, struct World *world) {
+struct Block draw_walls(struct Renderer *_renderer, struct World *world) {
   int csize = 16;
   SDL_Renderer *renderer = _renderer->renderer;
   struct Player player = world->player;
@@ -161,6 +176,13 @@ void draw_walls(struct Renderer *_renderer, struct World *world) {
   //double enemy_dist = enemyRenderData.dist;
   //int x1 = enemyRenderData.x1;
   //int x2 = enemyRenderData.x2;
+  int real_rw = _renderer->real_rw;
+  int real_rh = _renderer->real_rh;
+  double sizeMult = _renderer->sizeMult;
+  int dx = _renderer->dx;
+  double stripeWidth = (double)real_rw / 360.f;
+  double currentStripe = real_rw + dx;
+  struct Block block;
   for (int i = 0; i < 360; i++) {
     double px = player.position.x;
     double py = player.position.y;
@@ -170,8 +192,8 @@ void draw_walls(struct Renderer *_renderer, struct World *world) {
     double ry = py;
     bool isEnemy = false;
     double length = 0;
-    struct HitData hitData = {.type = BT_EMPTY};
-    while (hitData.type == BT_EMPTY) {
+    struct HitData hitData = {.block.type = BT_EMPTY};
+    while (hitData.block.type == BT_EMPTY) {
       struct Vector2 next_pt = next_point(world, player.mapid, ra, rx, ry);
       rx = next_pt.x;
       ry = next_pt.y;
@@ -182,6 +204,9 @@ void draw_walls(struct Renderer *_renderer, struct World *world) {
       length = Vector2_length(&player_to_next_pt);
       hitData = hit(world, player.mapid, rx, ry, ra);
     }
+    if (i == 180) {
+      block = hitData.block;
+    }
     /*if (enemy_dist < length && x1 < i && i < x2) {
       isEnemy = true;
     }*/
@@ -189,9 +214,10 @@ void draw_walls(struct Renderer *_renderer, struct World *world) {
     SDL_RenderDrawLineF(renderer, px * csize, py * csize, rx * csize, ry * csize);
     int height = 300 / (length * cos(da));
     SDL_Rect rect;
-    rect.x = 720 - i*2;
-    rect.x = 1080 - i*3;
-    rect.w = 3;
+    //rect.x = 720 - i*2;
+    //rect.x = 1080 - i*3;
+    rect.x = currentStripe;
+    rect.w = stripeWidth;
     rect.y = (sh - height) / 2.f;
     rect.h = height;
     SDL_Rect src;
@@ -199,17 +225,17 @@ void draw_walls(struct Renderer *_renderer, struct World *world) {
     src.w = 1;
     src.y = 0;
     src.h = 128;
-    SDL_Texture *this_block;
-    if (hitData.type == BT_WALL) {
-      this_block = wall;
-      SDL_RenderCopy(renderer, this_block, &src, &rect);
+    if (hitData.block.type == BT_WALL) {
+      SDL_RenderCopy(renderer, wall, &src, &rect);
     }
-    else if (hitData.type == BT_OUTPUT) {
-      this_block = output_texture;
+    else if (hitData.block.type == BT_OUTPUT) {
       SDL_RenderCopy(renderer, part_empty, &src, &rect);
       SDL_RenderCopy(renderer, part_red, &src, &rect);
       SDL_RenderCopy(renderer, part_output, &src, &rect);
       SDL_RenderCopy(renderer, part_iii, &src, &rect);
+    }
+    else if (hitData.block.type == BT_TERMINAL) {
+      SDL_RenderCopy(renderer, terminal_texture, &src, &rect);
     }
     for (int j = 49; j >= 0; j--) {
       if (!world->bullets[j].is_active) continue;
@@ -219,32 +245,165 @@ void draw_walls(struct Renderer *_renderer, struct World *world) {
         SDL_RenderDrawLineF(renderer, px * csize, py * csize, rx * csize, ry * csize);
         double dist = this_dist;
         int height = 300 / dist;
-        SDL_Rect rect;
-        rect.x = 720 - i*2;
-        rect.x = 1080 - i*3;
-        rect.w = 3;
+        rect.x = currentStripe;
+        rect.w = stripeWidth;
         rect.y = (sh - height) / 2.f;
         rect.h = height;
         SDL_Rect src;
         src.x = (world->bullets[j].color * 16) + (int)bullets_render_data[j][i];
-        //src.x = (int)bullets_render_data[j][i];
         src.w = 1;
         src.y = 0;
         src.h = 16;
         SDL_RenderCopy(renderer, bullets_texture, &src, &rect);
       }
     }
-    //if (hitData.side == VERTICAL) {
-      //SDL_RenderCopy(renderer, wall, &src, &rect);
-      //SDL_SetRenderDrawColor(renderer, 128, 128, 128, 255);
-    //}
-    //if (hitData.side != ALL) {
-      //SDL_RenderFillRect(renderer, &rect);
-    //}
-    //SDL_RenderDrawLineF(renderer, rect.x + 3, rect.y + 3, prx, pry);
+    currentStripe -= stripeWidth;
+  }
+
+  SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+  SDL_Rect blackRect = {
+    .x = 0,
+    .y = 0,
+    .w = dx,
+    .h = sh
+  };
+  SDL_RenderFillRect(renderer, &blackRect);
+  blackRect.x = dx + real_rw;
+  SDL_RenderFillRect(renderer, &blackRect);
+  return block;
+}
+
+void draw_health(struct Renderer *_renderer, struct Digits *digits, struct Player player) {
+  SDL_Renderer *renderer = _renderer->renderer;
+  int dx = _renderer->dx;
+  double sizeMult = _renderer->sizeMult;
+  struct HealthUiConfig config = uiConfig.healthUiConfig;
+  {
+    double health = player.health;
+    double maxHealth = player.maxHealth;
+    double healthRatio = health / maxHealth;
+    int length = config.width;
+    SDL_Rect border = {
+      .x = dx + config.rectX * sizeMult,
+      .y = config.rectY * sizeMult,
+      .w = (double)length * sizeMult,
+      .h = (double)config.height * sizeMult
+    };
+    SDL_Rect filled = {
+      .x = dx + config.rectX * sizeMult,
+      .y = config.rectY * sizeMult,
+      .w = (int)(length * sizeMult * healthRatio),
+      .h = (double)config.height * sizeMult
+    };
+    SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+    SDL_RenderFillRect(renderer, &filled);
+    SDL_RenderDrawRect(renderer, &border);
   }
 
   {
+    int digits_amount = 1;
+    int health = player.health;
+    if (health >= 10 && health < 100) digits_amount = 2;
+    else if (health == 100) digits_amount = 3;
+
+    for (int i = 0; i < digits_amount; i++) {
+      int current = health % 10;
+      health /= 10;
+      SDL_Rect src = {
+        .x = current * 24,
+        .w = 24,
+        .h = 48,
+        .y = 0
+      };
+      SDL_Rect dst = {
+        .x = (dx + (config.rectX + config.width) * sizeMult) - i * 24 - 24,
+        .y = config.rectY * sizeMult - config.height * 0.5 - 48,
+        .w = 24,
+        .h = 48
+      };
+      if (player.health > 20) {
+        SDL_RenderCopy(renderer, digits->yellow_digits, &src, &dst);
+      }
+      else {
+        SDL_RenderCopy(renderer, digits->red_digits, &src, &dst);
+      }
+    }
+  }
+}
+
+void init_uiconfig() {
+  struct HealthUiConfig healthUiConfig = {
+    .rectX = 20,
+    .rectY = 570,
+    .width = 100,
+    .height = 10,
+    .fontSize = 24
+  };
+  uiConfig.healthUiConfig = healthUiConfig;
+}
+
+void init_digits(struct Renderer *_renderer, struct Digits *digits) {
+  SDL_Renderer *renderer = _renderer->renderer;
+  TTF_Font* font = TTF_OpenFont("UbuntuMono-Regular.ttf", 48);
+  if (!font) {
+    printf("Font failed to load: %s\n", TTF_GetError());
+  }
+  SDL_Color yellow = {255, 216, 0, 255};
+  SDL_Surface* textSurface 
+    = TTF_RenderText_Blended(
+        font,
+        "0123456789",
+        yellow
+      );
+  digits->yellow_digits = SDL_CreateTextureFromSurface(renderer, textSurface);
+  SDL_FreeSurface(textSurface);
+  SDL_Color red = {255, 0, 0, 255};
+  textSurface =
+    TTF_RenderText_Blended(
+        font,
+        "0123456789",
+        red
+      );
+  digits->red_digits = SDL_CreateTextureFromSurface(renderer, textSurface);
+  SDL_FreeSurface(textSurface);
+}
+
+void draw_terminal(
+    struct Renderer *_renderer, struct World *world, int terminal_index) {
+  SDL_Renderer *renderer = _renderer->renderer;
+  struct TerminalBlock *terminal =
+    &world->entityBlocks.terminalBlocks[terminal_index];
+  int dx = _renderer->dx;
+  double sizeMult = _renderer->sizeMult;
+  SDL_Rect dst = {
+    .x = dx + 10,
+    .y = 10,
+    .w = terminal->w * sizeMult,
+    .h = terminal->h * sizeMult
+  };
+  SDL_RenderCopy(renderer, terminal->texture, NULL, &dst);
+}
+
+void init_terminals(struct Renderer *_renderer, struct World *world) {
+  SDL_Renderer *renderer = _renderer->renderer;
+  TTF_Font* font = TTF_OpenFont("UbuntuMono-Regular.ttf", 48);
+  if (!font) {
+    printf("Font failed to load: %s\n", TTF_GetError());
+  }
+  SDL_Color black = {0, 0, 0, 255};
+  for (int i = 0; i < 50; i++) {
+    struct TerminalBlock *terminal = &world->entityBlocks.terminalBlocks[i];
+    if (!terminal->isActive) continue;
+    SDL_Surface* textSurface 
+      = TTF_RenderText_Blended(
+          font,
+          terminal->str,
+          black
+        );
+    terminal->texture = SDL_CreateTextureFromSurface(renderer, textSurface);
+    terminal->w = textSurface->w;
+    terminal->h = textSurface->h;
+    SDL_FreeSurface(textSurface);
   }
 }
 

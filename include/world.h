@@ -8,6 +8,7 @@
 
 struct EntityBlocks {
   struct OutputBlock outputBlocks[50];
+  struct TerminalBlock terminalBlocks[50];
 };
 
 struct World {
@@ -31,5 +32,7 @@ void World_add_bullet(struct World *world, struct Bullet bullet);
 void World_update_output_blocks(struct World *world);
 
 void World_add_output_block(struct World *world, struct OutputBlock outputBlock);
+
+void World_add_terminal_block(struct World *world, struct TerminalBlock terminalBlock);
 
 #endif //WORLD_H
