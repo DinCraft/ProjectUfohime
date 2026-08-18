@@ -19,6 +19,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include <SDL2/SDL_ttf.h>
+#include <data.h>
 
 int loop();
 
@@ -50,6 +51,8 @@ int main(int argc, char *argv[]) {
     printf("Failed to create window and renderer: %s\n", SDL_GetError());
   }
   import_world(&world);
+  readTerminals(&world);
+  readOutputs(&world);
   init_uiconfig();
   world.player = Player_init();
   state = STATE_GAME;
@@ -103,10 +106,10 @@ int loop() {
       bool is_killed = update_bullets(&world);
       if (is_killed) return 0;
       SDL_SetRenderDrawColor(sdl_renderer, 100, 100, 100, 255);
-      struct Block block = draw_walls(&renderer, &world);
-      if (block.type == BT_TERMINAL && keys[SDL_SCANCODE_T] && t_pressed == false) {
+      struct BlockHit blockHit = draw_walls(&renderer, &world);
+      if (blockHit.length < 3 && blockHit.block.type == BT_TERMINAL && keys[SDL_SCANCODE_T] && t_pressed == false) {
         t_pressed = true;
-        terminal_index = block.index;
+        terminal_index = blockHit.block.index;
       }
       if (!keys[SDL_SCANCODE_T] && t_pressed) {
         t_pressed = false;

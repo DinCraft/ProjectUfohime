@@ -20,6 +20,7 @@ SDL_Texture *enemy_texture;
 SDL_Texture *bullets_texture;
 SDL_Texture *part_empty, *part_iii, *part_output, *part_red;
 struct UiConfig uiConfig;
+struct TerminalTextures terminalTextures;
 
 SDL_Surface *parse_image(const char *path, int w, int h) {
   SDL_Surface *temp = SDL_LoadBMP(path);
@@ -161,7 +162,7 @@ double get_enemy_render_data_2(struct Player player, struct Bullet *bullet, int 
 }
 
 
-struct Block draw_walls(struct Renderer *_renderer, struct World *world) {
+struct BlockHit draw_walls(struct Renderer *_renderer, struct World *world) {
   int csize = 16;
   SDL_Renderer *renderer = _renderer->renderer;
   struct Player player = world->player;
@@ -182,7 +183,7 @@ struct Block draw_walls(struct Renderer *_renderer, struct World *world) {
   int dx = _renderer->dx;
   double stripeWidth = (double)real_rw / 360.f;
   double currentStripe = real_rw + dx;
-  struct Block block;
+  struct BlockHit blockHit;
   for (int i = 0; i < 360; i++) {
     double px = player.position.x;
     double py = player.position.y;
@@ -205,7 +206,8 @@ struct Block draw_walls(struct Renderer *_renderer, struct World *world) {
       hitData = hit(world, player.mapid, rx, ry, ra);
     }
     if (i == 180) {
-      block = hitData.block;
+      blockHit.block = hitData.block;
+      blockHit.length = length;
     }
     /*if (enemy_dist < length && x1 < i && i < x2) {
       isEnemy = true;
@@ -270,7 +272,7 @@ struct Block draw_walls(struct Renderer *_renderer, struct World *world) {
   SDL_RenderFillRect(renderer, &blackRect);
   blackRect.x = dx + real_rw;
   SDL_RenderFillRect(renderer, &blackRect);
-  return block;
+  return blockHit;
 }
 
 void draw_health(struct Renderer *_renderer, struct Digits *digits, struct Player player) {
@@ -381,7 +383,7 @@ void draw_terminal(
     .w = terminal->w * sizeMult,
     .h = terminal->h * sizeMult
   };
-  SDL_RenderCopy(renderer, terminal->texture, NULL, &dst);
+  SDL_RenderCopy(renderer, terminalTextures.textures[terminal_index][0], NULL, &dst);
 }
 
 void init_terminals(struct Renderer *_renderer, struct World *world) {
@@ -400,7 +402,9 @@ void init_terminals(struct Renderer *_renderer, struct World *world) {
           terminal->str,
           black
         );
-    terminal->texture = SDL_CreateTextureFromSurface(renderer, textSurface);
+    printf("Terminal init: %s\n", terminal->str);
+    terminalTextures.textures[i][0] = 
+      SDL_CreateTextureFromSurface(renderer, textSurface);
     terminal->w = textSurface->w;
     terminal->h = textSurface->h;
     SDL_FreeSurface(textSurface);

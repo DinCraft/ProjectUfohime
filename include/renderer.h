@@ -34,8 +34,17 @@ struct HealthUiConfig {
   int fontSize;
 };
 
+struct BlockHit {
+  struct Block block;
+  double length;
+};
+
 struct UiConfig {
   struct HealthUiConfig healthUiConfig;
+};
+
+struct TerminalTextures {
+  SDL_Texture *textures[50][20];
 };
 
 
@@ -53,7 +62,7 @@ void draw_grid(struct Renderer *_renderer, struct World *world, int mapid);
 
 void draw_number(struct Renderer *_renderer, int number, int row);
 
-struct Block draw_walls(struct Renderer *_renderer, struct World *world);
+struct BlockHit draw_walls(struct Renderer *_renderer, struct World *world);
 
 struct EnemyRenderData get_enemy_render_data(struct Player player, struct Bullet *bullet);
 

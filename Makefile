@@ -1,9 +1,10 @@
 IDIR = include
 SDIR = src
+MINGW_SDL = "/home/user/SDL2-mingw/SDL2-2.32.4/x86_64-w64-mingw32"
 ifeq ($(WINDOWS),true)
 	CC=x86_64-w64-mingw32-gcc
-	CFLAGS=-I$(IDIR) -Ilib/SDL2-mingw/SDL2-2.32.4/x86_64-w64-mingw32/include -Ilib/SDL2-mingw/SDL2-2.32.4/x86_64-w64-mingw32/include/SDL2 -Imath/include -Iraycaster/include -Itest/include -Iklib/include
-	LDLIBS = -lm -Llib/SDL2-mingw/SDL2-2.32.4/x86_64-w64-mingw32/lib -lmingw32 -lSDL2main -lSDL2 -lSDL2_ttf
+	CFLAGS=-I$(IDIR) -I$(MINGW_SDL)/include/SDL2 -I$(MINGW_SDL)/include -Imath/include -Iraycaster/include -Itest/include -Iklib/include
+	LDLIBS = -lm -L$(MINGW_SDL)/lib -lmingw32 -lSDL2main -lSDL2 -lSDL2_ttf
 	EXE = main.exe
 	MACRO = -DWINDOWS
 	ODIR = obj/windows
@@ -16,10 +17,10 @@ else
 	ODIR = obj/linux
 endif
 
-_DEPS = main.h player.h renderer.h enemy.h world.h block.h bullet.h
+_DEPS = main.h player.h renderer.h enemy.h world.h block.h bullet.h data.h
 DEPS = $(patsubst %,$(IDIR)/%,$(_DEPS))
 
-_SRC = main.c player.c renderer.c enemy.c world.c block.c bullet.c
+_SRC = main.c player.c renderer.c enemy.c world.c block.c bullet.c data.c
 SRC = $(patsubst %,$(SDIR)/%,$(_SRC))
 
 RAYCASTER_ODIR = raycaster/$(ODIR)

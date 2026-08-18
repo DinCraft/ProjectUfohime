@@ -92,6 +92,7 @@ void import_world(struct World *world) {
       world->blocks[y][x] = block;
     }
   }
+  /*
   struct OutputBlock outputBlock = {
     .isActive = true,
     .position = {
@@ -106,16 +107,7 @@ void import_world(struct World *world) {
     .colorsAmount = 1
   };
   World_add_output_block(world, outputBlock);
-
-  struct TerminalBlock terminalBlock = {
-    .isActive = true,
-    .position = {
-      .x = 4,
-      .y = 19
-    },
-    .str = "Hello, hello! It's a wonderful day!"
-  };
-  World_add_terminal_block(world, terminalBlock);
+  */
 
   int c = 0;
   for (int i = 0; i < 5; i++) {
@@ -140,6 +132,8 @@ void import_world(struct World *world) {
 void World_add_output_block(struct World *world, struct OutputBlock outputBlock) {
   int bx = outputBlock.position.x;
   int by = outputBlock.position.y;
+  outputBlock.isActive = true;
+  outputBlock.thisReloadTime = 0;
   struct OutputBlock *outputBlocks = world->entityBlocks.outputBlocks;
   int index = -1;
   for (int i = 0; i < 50; i++) {
@@ -159,6 +153,7 @@ void World_add_output_block(struct World *world, struct OutputBlock outputBlock)
 void World_add_terminal_block(struct World *world, struct TerminalBlock terminalBlock) {
   int bx = terminalBlock.position.x;
   int by = terminalBlock.position.y;
+  terminalBlock.isActive = true;
   struct TerminalBlock *terminalBlocks = world->entityBlocks.terminalBlocks;
   int index = -1;
   for (int i = 0; i < 50; i++) {

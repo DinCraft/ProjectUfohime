@@ -1,7 +1,6 @@
 #ifndef BLOCK_H
 #define BLOCK_H
 
-#include "SDL_render.h"
 #include "bullet.h"
 
 enum BlockType {
@@ -32,8 +31,7 @@ struct OutputBlock {
 
 struct TerminalBlock {
   struct Vector2i position;
-  const char *str;
-  SDL_Texture *texture;
+  char str[50];
   int w, h;
   bool isActive;
 };

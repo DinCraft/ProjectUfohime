@@ -1,3 +1,4 @@
+#include "vector2.h"
 #include <block.h>
 
 extern double dt;
@@ -7,7 +8,7 @@ void OutputBlock_update(struct OutputBlock *outputBlock, struct Bullet *bullet) 
   if (outputBlock->thisReloadTime <= 0) {
     outputBlock->thisReloadTime = outputBlock->reloadTime;
     bullet->is_active = true;
-    bullet->color = outputBlock->bulletSpeed;
+    bullet->color = outputBlock->color1;
     struct Vector2 position = {
       .x = 0.5 + outputBlock->position.x,
       .y = 0.5 + outputBlock->position.y
@@ -26,6 +27,7 @@ void OutputBlock_update(struct OutputBlock *outputBlock, struct Bullet *bullet) 
     else {
       velocity.x = -0.05;
     }
+    Vector2_multiply_by_value(&velocity, outputBlock->bulletSpeed/2.f);
     bullet->velocity = velocity;
   }
   outputBlock->thisReloadTime -= dt;
