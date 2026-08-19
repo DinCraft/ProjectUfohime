@@ -92,6 +92,14 @@ void import_world(struct World *world) {
       world->blocks[y][x] = block;
     }
   }
+  struct MirrorBlock mirrorBlock = {
+    .position = {
+      .x = 14,
+      .y = 20
+    },
+    .direction = D_LEFT
+  };
+  World_add_mirror_block(world, mirrorBlock);
   /*
   struct OutputBlock outputBlock = {
     .isActive = true,
@@ -170,6 +178,26 @@ void World_add_terminal_block(struct World *world, struct TerminalBlock terminal
   world->blocks[by][bx] = block;
 }
 
+void World_add_mirror_block(struct World *world, struct MirrorBlock mirrorBlock) {
+  int bx = mirrorBlock.position.x;
+  int by = mirrorBlock.position.y;
+  mirrorBlock.isActive = true;
+  struct MirrorBlock *mirrorBlocks = world->entityBlocks.mirrorBlocks;
+  int index = -1;
+  for (int i = 0; i < 50; i++) {
+    if (!(mirrorBlocks[i].isActive)) {
+      index = i;
+      mirrorBlocks[i] = mirrorBlock;
+      break;
+    }
+  }
+  struct Block block = {
+    .type = BT_MIRROR,
+    .index = index
+  };
+  world->blocks[by][bx] = block;
+}
+
 bool update_bullets(struct World *world) {
   struct Player *player = &world->player;
   for (int i = 0; i < 50; i++) {
@@ -185,8 +213,83 @@ bool update_bullets(struct World *world) {
     struct Vector2 bullet_position = bullet->position;
     int bx = bullet_position.x;
     int by = bullet_position.y;
-    if (world->blocks[by][bx].type == BT_WALL) {
-      bullet->is_active = false;
+    if (bullet->invincibleTimer > 0) {
+      bullet->invincibleTimer--;
+    }
+    else {
+      bullet->invincible = false;
+    }
+    if (bullet->redirectionData.timer > 0) {
+      bullet->redirectionData.timer--;
+      if (bullet->redirectionData.timer == 0) {
+        Bullet_set_direction(bullet, bullet->redirectionData.nextDirection);
+      }
+    }
+    enum BlockType type = world->blocks[by][bx].type;
+    int index = world->blocks[by][bx].index;
+    if (type != BT_EMPTY && !bullet->invincible) {
+      if (type == BT_MIRROR) {
+        enum Direction bulletDirection = Bullet_get_direction(bullet);
+        enum Direction blockDir = world->entityBlocks.mirrorBlocks[index].direction;
+        struct RedirectionData redirectionData = {
+          .timer = 20
+        };
+        if (bulletDirection == D_RIGHT) {
+          if (blockDir == D_UP || blockDir == D_RIGHT) {
+            bullet->is_active = false;
+          }
+          else if (blockDir == D_LEFT) {
+            redirectionData.nextDirection = D_UP;
+            bullet->redirectionData = redirectionData;
+            bullet->invincible = true;
+            bullet->invincibleTimer = 41;
+          }
+          else {
+            redirectionData.nextDirection = D_DOWN;
+            bullet->redirectionData = redirectionData;
+            bullet->invincible = true;
+            bullet->invincibleTimer = 41;
+          }
+        }
+        /*
+        else if (bulletDirection == D_UP)  {
+          if (blockDir == D_RIGHT || blockDir == D_DOWN) {
+            SDL_RenderCopy(renderer, mirror_x_texture, &src, &rect);
+          }
+          else if (blockDir == D_UP) {
+            SDL_RenderCopy(renderer, mirror_left_texture, &src, &rect);
+          }
+          else {
+            SDL_RenderCopy(renderer, mirror_right_texture, &src, &rect);
+          }
+        }
+        else if (rayDir == D_RIGHT)  {
+          if (blockDir == D_DOWN || blockDir == D_LEFT) {
+            SDL_RenderCopy(renderer, mirror_x_texture, &src, &rect);
+          }
+          else if (blockDir == D_RIGHT) {
+            SDL_RenderCopy(renderer, mirror_left_texture, &src, &rect);
+          }
+          else {
+            SDL_RenderCopy(renderer, mirror_right_texture, &src, &rect);
+          }
+        }
+        else {
+          if (blockDir == D_LEFT || blockDir == D_UP) {
+            SDL_RenderCopy(renderer, mirror_x_texture, &src, &rect);
+          }
+          else if (blockDir == D_DOWN) {
+            SDL_RenderCopy(renderer, mirror_left_texture, &src, &rect);
+          }
+          else {
+            SDL_RenderCopy(renderer, mirror_right_texture, &src, &rect);
+          }
+        }
+        */
+      }
+      else {
+        bullet->is_active = false;
+      }
     }
   }
   qsort(world->bullets, 50, sizeof(struct Bullet), Bullet_player_dist_cmp);

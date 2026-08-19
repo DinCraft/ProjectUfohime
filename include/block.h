@@ -4,7 +4,7 @@
 #include "bullet.h"
 
 enum BlockType {
-  BT_EMPTY, BT_WALL, BT_OUTPUT, BT_TERMINAL
+  BT_EMPTY, BT_WALL, BT_OUTPUT, BT_TERMINAL, BT_MIRROR
 };
 
 struct Block {
@@ -12,9 +12,6 @@ struct Block {
   int index;
 };
 
-enum Direction {
-  D_RIGHT, D_DOWN, D_LEFT, D_UP
-};
 
 struct OutputBlock {
   struct Vector2i position;
@@ -33,6 +30,13 @@ struct TerminalBlock {
   struct Vector2i position;
   char str[50];
   int w, h;
+  bool isActive;
+};
+
+struct MirrorBlock {
+  struct Vector2i position;
+  // this and next in enum are valid
+  enum Direction direction;
   bool isActive;
 };
 

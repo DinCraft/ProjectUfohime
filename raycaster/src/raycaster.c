@@ -1,3 +1,4 @@
+#include "common.h"
 #include <math.h>
 #include <block.h>
 #include <raycaster.h>
@@ -117,10 +118,13 @@ struct HitData hit(struct World *world, int mapid, double rx, double ry, double 
   //printf("dx: %f %f\n", dx1, dx2);
   //printf("dy: %f %f\n", dy1, dy2);
   //printf("intersections: %d %d\n", xi, yi);
-  struct HitData hitData = {.pixel = 0};
+  struct HitData hitData = {
+    .pixel = 0,
+    .direction = D_RIGHT
+  };
   struct Block block = {
     .type = BT_EMPTY,
-    .index = 0
+    .index = 0,
   };
   int data = 0;
   if (xi && !yi) {
@@ -134,6 +138,10 @@ struct HitData hit(struct World *world, int mapid, double rx, double ry, double 
     }
     if (cos(ra) < 0) {
       hitData.pixel = 128 - hitData.pixel;
+      hitData.direction = D_RIGHT;
+    }
+    else {
+      hitData.direction = D_LEFT;
     }
   }
   else if (yi && !xi) {
@@ -147,6 +155,10 @@ struct HitData hit(struct World *world, int mapid, double rx, double ry, double 
     }
     if (sin(ra) < 0) {
       hitData.pixel = 128 - hitData.pixel;
+      hitData.direction = D_UP;
+    }
+    else {
+      hitData.direction = D_DOWN;
     }
   }
   else if (xi && yi) {

@@ -13,6 +13,7 @@ struct HitData {
   struct Block block;
   int pixel;
   enum Side side;
+  enum Direction direction;
 };
 
 double ray(struct World *world, int mapid, double ra, double ox, double oy);

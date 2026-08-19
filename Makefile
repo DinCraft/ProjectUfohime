@@ -17,7 +17,7 @@ else
 	ODIR = obj/linux
 endif
 
-_DEPS = main.h player.h renderer.h enemy.h world.h block.h bullet.h data.h
+_DEPS = main.h player.h renderer.h enemy.h world.h block.h bullet.h data.h common.h
 DEPS = $(patsubst %,$(IDIR)/%,$(_DEPS))
 
 _SRC = main.c player.c renderer.c enemy.c world.c block.c bullet.c data.c

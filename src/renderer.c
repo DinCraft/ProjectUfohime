@@ -16,6 +16,7 @@
 SDL_Texture *wall;
 SDL_Texture *output_texture;
 SDL_Texture *terminal_texture;
+SDL_Texture *mirror_left_texture, *mirror_right_texture, *mirror_x_texture;
 SDL_Texture *enemy_texture;
 SDL_Texture *bullets_texture;
 SDL_Texture *part_empty, *part_iii, *part_output, *part_red;
@@ -62,18 +63,34 @@ struct Renderer init_renderer(int sw, int sh, SDL_Renderer *sdl_renderer) {
   };
   SDL_Surface *surface = SDL_LoadBMP("test2.bmp");
   wall = SDL_CreateTextureFromSurface(sdl_renderer, surface);
-  SDL_Surface *terminal_surface = SDL_LoadBMP("terminal.bmp");
-  terminal_texture = SDL_CreateTextureFromSurface(sdl_renderer, terminal_surface);
-  SDL_Surface *bullet_surface = parse_image("bullets.bmp", 256, 16); 
-  bullets_texture = SDL_CreateTextureFromSurface(sdl_renderer, bullet_surface);
-  SDL_Surface *empty_surface = parse_image("assets/part_empty.bmp", 128, 128);
-  part_empty = SDL_CreateTextureFromSurface(sdl_renderer, empty_surface);
-  SDL_Surface *iii_surface = parse_image("assets/part_iii.bmp", 128, 128);
-  part_iii = SDL_CreateTextureFromSurface(sdl_renderer, iii_surface);
-  SDL_Surface *output_surface = parse_image("assets/part_output.bmp", 128, 128);
-  part_output = SDL_CreateTextureFromSurface(sdl_renderer, output_surface);
-  SDL_Surface *red_surface = parse_image("assets/part_red.bmp", 128, 128);
-  part_red = SDL_CreateTextureFromSurface(sdl_renderer, red_surface);
+  SDL_FreeSurface(surface);
+  surface = SDL_LoadBMP("terminal.bmp");
+  terminal_texture = SDL_CreateTextureFromSurface(sdl_renderer, surface);
+  SDL_FreeSurface(surface);
+  surface = parse_image("bullets.bmp", 256, 16); 
+  bullets_texture = SDL_CreateTextureFromSurface(sdl_renderer, surface);
+  SDL_FreeSurface(surface);
+  surface = parse_image("assets/part_empty.bmp", 128, 128);
+  part_empty = SDL_CreateTextureFromSurface(sdl_renderer, surface);
+  SDL_FreeSurface(surface);
+  surface = parse_image("assets/part_iii.bmp", 128, 128);
+  part_iii = SDL_CreateTextureFromSurface(sdl_renderer, surface);
+  SDL_FreeSurface(surface);
+  surface = parse_image("assets/part_output.bmp", 128, 128);
+  part_output = SDL_CreateTextureFromSurface(sdl_renderer, surface);
+  SDL_FreeSurface(surface);
+  surface = parse_image("assets/part_red.bmp", 128, 128);
+  part_red = SDL_CreateTextureFromSurface(sdl_renderer, surface);
+  SDL_FreeSurface(surface);
+  surface = SDL_LoadBMP("mirror_left.bmp");
+  mirror_left_texture = SDL_CreateTextureFromSurface(sdl_renderer, surface);
+  SDL_FreeSurface(surface);
+  surface = SDL_LoadBMP("mirror_right.bmp");
+  mirror_right_texture = SDL_CreateTextureFromSurface(sdl_renderer, surface);
+  SDL_FreeSurface(surface);
+  surface = SDL_LoadBMP("mirror_x.bmp");
+  mirror_x_texture = SDL_CreateTextureFromSurface(sdl_renderer, surface);
+  SDL_FreeSurface(surface);
   return renderer;
 }
 
@@ -238,6 +255,55 @@ struct BlockHit draw_walls(struct Renderer *_renderer, struct World *world) {
     }
     else if (hitData.block.type == BT_TERMINAL) {
       SDL_RenderCopy(renderer, terminal_texture, &src, &rect);
+    }
+    else if (hitData.block.type == BT_MIRROR) {
+      enum Direction rayDir = hitData.direction;
+      int index = hitData.block.index;
+      enum Direction blockDir = world->entityBlocks.mirrorBlocks[index].direction;
+      if (rayDir == D_LEFT) {
+        if (blockDir == D_UP || blockDir == D_RIGHT) {
+          SDL_RenderCopy(renderer, mirror_x_texture, &src, &rect);
+        }
+        else if (blockDir == D_LEFT) {
+          SDL_RenderCopy(renderer, mirror_left_texture, &src, &rect);
+        }
+        else {
+          SDL_RenderCopy(renderer, mirror_right_texture, &src, &rect);
+        }
+      }
+      else if (rayDir == D_UP)  {
+        if (blockDir == D_RIGHT || blockDir == D_DOWN) {
+          SDL_RenderCopy(renderer, mirror_x_texture, &src, &rect);
+        }
+        else if (blockDir == D_UP) {
+          SDL_RenderCopy(renderer, mirror_left_texture, &src, &rect);
+        }
+        else {
+          SDL_RenderCopy(renderer, mirror_right_texture, &src, &rect);
+        }
+      }
+      else if (rayDir == D_RIGHT)  {
+        if (blockDir == D_DOWN || blockDir == D_LEFT) {
+          SDL_RenderCopy(renderer, mirror_x_texture, &src, &rect);
+        }
+        else if (blockDir == D_RIGHT) {
+          SDL_RenderCopy(renderer, mirror_left_texture, &src, &rect);
+        }
+        else {
+          SDL_RenderCopy(renderer, mirror_right_texture, &src, &rect);
+        }
+      }
+      else {
+        if (blockDir == D_LEFT || blockDir == D_UP) {
+          SDL_RenderCopy(renderer, mirror_x_texture, &src, &rect);
+        }
+        else if (blockDir == D_DOWN) {
+          SDL_RenderCopy(renderer, mirror_left_texture, &src, &rect);
+        }
+        else {
+          SDL_RenderCopy(renderer, mirror_right_texture, &src, &rect);
+        }
+      }
     }
     for (int j = 49; j >= 0; j--) {
       if (!world->bullets[j].is_active) continue;

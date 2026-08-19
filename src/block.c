@@ -15,6 +15,12 @@ void OutputBlock_update(struct OutputBlock *outputBlock, struct Bullet *bullet) 
     };
     bullet->position = position;
     struct Vector2 velocity = {.x = 0, .y = 0};
+    bullet->invincible = true;
+    bullet->invincibleTimer = 21;
+    struct RedirectionData redirection = {
+      .timer = 0
+    };
+    bullet->redirectionData = redirection;
     if (outputBlock->direction == D_UP) {
       velocity.y = -0.05;
     }
